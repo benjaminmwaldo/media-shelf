@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media Shelf</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #2a2a2a;
+    --text: #e8e8e8;
+    --text-dim: #888;
+    --accent: #6c63ff;
+    --accent-glow: rgba(108,99,255,0.15);
+    --s4: #ff4d6a;
+    --s3: #ff6b8a;
+    --s2: #c084fc;
+    --s1: #818cf8;
+    --s0: #60a5fa;
+    --sminus: #67e8f9;
+    --a: #34d399;
+    --b: #fbbf24;
+    --c: #f97316;
+    --d: #ef4444;
+    --e: #6b7280;
+    --f: #374151;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+  /* Header */
+  header {
+    padding: 48px 0 32px;
+    text-align: center;
+  }
+  header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+  }
+  header p {
+    color: var(--text-dim);
+    font-size: 1rem;
+  }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-top: 20px;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 24px;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 4px;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .tab {
+    padding: 10px 28px;
+    border: none;
+    background: none;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--text-dim); }
+
+  select {
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    cursor: pointer;
+  }
+  select:focus { border-color: var(--accent); }
+
+  .result-count {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* Tier filters */
+  .tier-filters {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tier-btn {
+    padding: 5px 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tier-btn:hover { border-color: var(--text-dim); color: var(--text); }
+  .tier-btn.active { border-color: transparent; color: #fff; }
+
+  /* Cards */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+    padding-bottom: 60px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    transition: border-color 0.2s, transform 0.15s;
+    cursor: default;
+  }
+  .card:hover {
+    border-color: #444;
+    transform: translateY(-1px);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .card-author {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin-top: 2px;
+  }
+  .card-date {
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    margin-top: 6px;
+  }
+  .card-comment {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  /* Tier badge */
+  .tier-badge {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-dim);
+  }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.4; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    header { padding: 32px 0 24px; }
+    header h1 { font-size: 1.6rem; }
+    .stats-row { gap: 20px; }
+    .stat-num { font-size: 1.4rem; }
+    .grid { grid-template-columns: 1fr; }
+    .controls { flex-direction: column; }
+    .result-count { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Media Shelf</h1>
+    <p>Books I've read and movies I've watched, ranked.</p>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-num" id="book-count">0</div>
+        <div class="stat-label">Books</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="movie-count">0</div>
+        <div class="stat-label">Movies</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="top-count">0</div>
+        <div class="stat-label">S-Tier+</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="books">Books</button>
+    <button class="tab" data-tab="movies">Movies</button>
+  </div>
+
+  <div class="controls">
+    <input class="search-box" type="text" placeholder="Search titles, authors, comments..." id="search">
+    <select id="sort">
+      <option value="date-desc">Newest first</option>
+      <option value="date-asc">Oldest first</option>
+      <option value="tier-desc">Best tier first</option>
+      <option value="title-asc">A-Z</option>
+    </select>
+    <span class="result-count" id="result-count"></span>
+  </div>
+
+  <div class="tier-filters" id="tier-filters"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const BOOKS = [{"title":"Astrophysics for People in a Hurry","author":"Niel DeGrasse Tyson","tier":"C","date":"2020-12-15","comments":""},{"title":"Smarter Better Faster","author":"Charles Duhigg","tier":"S","date":"2020-12-20","comments":""},{"title":"How Not to Die","author":"Michael Gregor, M.D.","tier":"A","date":"2020-12-27","comments":""},{"title":"The Power of Habit","author":"Charles Duhigg","tier":"A","date":"2020-12-29","comments":""},{"title":"Think and Grow Rich","author":"Napoleon Hill","tier":"D","date":"2020-12-31","comments":"extreme but maybe a bit of truth in the idea of setting your everything on a goal and affirming it"},{"title":"Mindset","author":"Carol Dweck","tier":"S","date":"2021-01-02","comments":""},{"title":"The 7 Habits of Highly Effective People","author":"Stephen R. Covey","tier":"S+","date":"2021-01-07","comments":""},{"title":"The Power of Now","author":"Eckhart Tolle","tier":"S-","date":"2021-01-09","comments":"extreme but presence in the now is truly a radical good shift that's beginning to change my life"},{"title":"The 7 Habits of Highly Effective Teens","author":"Sean Covey","tier":"S","date":"2021-01-15","comments":"basically a review of The 7 Habits of Highly Effective People, but with some really good new developments"},{"title":"The Richest Man in Babylon","author":"George S. Clason","tier":"S","date":"2021-01-16","comments":""},{"title":"The Book of Joy","author":"Dalai Lama","tier":"S","date":"2021-01-23","comments":""},{"title":"Deep Work","author":"Cal Newport","tier":"A","date":"2021-01-24","comments":""},{"title":"The Talent Code","author":"Daniel Coyle","tier":"A","date":"2021-01-28","comments":""},{"title":"Essentialism","author":"Greg McKeown","tier":"A","date":"2021-01-30","comments":""},{"title":"The Power of Positive Thinking","author":"Norman Vincent Peale","tier":"A","date":"2021-02-07","comments":""},{"title":"Digital Minimalism","author":"Cal Newport","tier":"A","date":"2021-02-09","comments":""},{"title":"Better than Before","author":"Gretchen Rubin","tier":"A-","date":"2021-02-17","comments":""},{"title":"Getting Things Done","author":"David Allen","tier":"S-","date":"2021-02-17","comments":""},{"title":"The Happiness Project","author":"Gretchen Rubin","tier":"S-","date":"2021-02-20","comments":""},{"title":"The Starch Solution","author":"John A. McDougall","tier":"A","date":"2021-02-23","comments":""},{"title":"Unbroken","author":"Lauren Hillenbrand","tier":"A","date":"2021-02-26","comments":""},{"title":"The Book Thief","author":"Markus Zusak","tier":"S","date":"2021-03-06","comments":""},{"title":"The Case Against Sugar","author":"Gary Taubes","tier":"C","date":"2021-03-11","comments":""},{"title":"Atomic Habits","author":"James Clear","tier":"A","date":"2021-03-12","comments":""},{"title":"How to Bake PI","author":"Eugenia Cheng","tier":"B+","date":"2021-03-14","comments":""},{"title":"Islam: A Short History","author":"Karen Armstrong","tier":"C","date":"2021-03-19","comments":""},{"title":"The Africans","author":"David Lamb","tier":"A-","date":"2021-04-01","comments":""},{"title":"The Checklist Manifesto","author":"Atul Gawande","tier":"B","date":"2021-04-05","comments":""},{"title":"David and Goliath","author":"Malcolm Gladwell","tier":"A+","date":"2021-04-08","comments":""},{"title":"Talking to Strangers","author":"Malcolm Gladwell","tier":"A+","date":"2021-04-12","comments":""},{"title":"The Bullet Journal Method","author":"Ryder Carrol","tier":"B","date":"2021-04-14","comments":""},{"title":"How Not to Diet","author":"Dr. Michael Gregor","tier":"A","date":"2021-04-19","comments":""},{"title":"The Good Neighbor: The Life and Work of Fred Rogers","author":"Maxwell King","tier":"A+","date":"2021-04-21","comments":""},{"title":"Leonardo Da Vinci","author":"Walter Isaacson","tier":"A","date":"2021-04-24","comments":""},{"title":"Make Your Bed","author":"Admiral William H. McRaven","tier":"B","date":"2021-04-24","comments":""},{"title":"The Tipping Point","author":"Malcolm Gladwell","tier":"B","date":"2021-04-24","comments":""},{"title":"The Subtle Art of Giving a Frick","author":"Mark Manson","tier":"C","date":"2021-04-25","comments":""},{"title":"Thomas Edison","author":"Edmund Morris","tier":"E","date":"2021-04-29","comments":"reverse chronological order is painful beyond belief"},{"title":"The Power of I Am","author":"Joel Osteen","tier":"A","date":"2021-04-30","comments":""},{"title":"Killing the Rising Sun","author":"Bill O'Reilly, Martin Dugard","tier":"B+","date":"2021-04-30","comments":""},{"title":"Martin Luther","author":"Eric Mexasas","tier":"S","date":"2021-05-03","comments":""},{"title":"The Prince","author":"Niccol\u00f2 Machiavelli","tier":"C","date":"2021-05-03","comments":""},{"title":"SPQR","author":"Mary Beard","tier":"B","date":"2021-05-05","comments":""},{"title":"Bonheoffer","author":"Eric Metaxas","tier":"A","date":"2021-05-06","comments":""},{"title":"Your Best Life Now","author":"Joel Osteen","tier":"S","date":"2021-05-11","comments":""},{"title":"Hamlet","author":"William Shakespeare","tier":"B","date":"2021-05-18","comments":""},{"title":"The 4-Hour Work Week","author":"Tim Ferris","tier":"S","date":"2021-07-01","comments":""},{"title":"Quiet","author":"","tier":"S","date":"2021-07-20","comments":""},{"title":"Man's Search for Meaning","author":"Victor E. Frankl","tier":"A","date":"2021-07-28","comments":""},{"title":"The Lightning Thief Percy Jackson","author":"Rick Riordan","tier":"S","date":"2021-09-07","comments":""},{"title":"Eragon","author":"Christopher Paolini","tier":"S","date":"2021-09-17","comments":""},{"title":"A World Without Heroes Beyonders","author":"Brandon Mull","tier":"S","date":"2021-09-21","comments":""},{"title":"The Sea of Monsters Percy Jackson","author":"Rick Riordan","tier":"A","date":"2021-09-21","comments":""},{"title":"The Titan's Curse Percy Jackson","author":"Rick Riordan","tier":"A","date":"2021-09-21","comments":""},{"title":"The Hitchhiker's Guide to the Galaxy","author":"Douglas Adams","tier":"A","date":"2021-09-22","comments":""},{"title":"Seeds of Rebellion Beyonders","author":"Brandon Mull","tier":"S","date":"2021-10-01","comments":""},{"title":"Chasing the Prophecy","author":"Brandon Mull","tier":"S","date":"2021-10-03","comments":""},{"title":"The Giver","author":"Lois Lowry","tier":"S","date":"2021-10-12","comments":""},{"title":"The Hunger Games","author":"Suzanne Collins","tier":"S","date":"2021-10-13","comments":""},{"title":"Catching Fire","author":"Suzanne Collins","tier":"A","date":"2021-10-15","comments":""},{"title":"Mockingjay","author":"Suzanne Collins","tier":"C","date":"2021-10-18","comments":""},{"title":"The Last Olympian Percy Jackson","author":"Rick Riordan","tier":"S","date":"2021-10-19","comments":""},{"title":"Inkheart","author":"Cornelia Funke","tier":"A","date":"2021-10-19","comments":""},{"title":"Dune","author":"Frank Herbert","tier":"D","date":"2021-10-20","comments":""},{"title":"Five Kingdoms: Sky Raiders","author":"Brandon Mull","tier":"S","date":"2021-10-25","comments":""},{"title":"The Battle of the Labyrinth Percy Jackson","author":"Rick Riordan","tier":"S","date":"2021-10-25","comments":""},{"title":"Divergent","author":"Veronica Roth","tier":"S","date":"2021-11-04","comments":""},{"title":"Insurgent","author":"Veronica Roth","tier":"A","date":"2021-11-07","comments":""},{"title":"The Unwanteds","author":"Lisa McMann","tier":"B","date":"2021-11-09","comments":""},{"title":"Allegient","author":"Veronica Roth","tier":"A","date":"2021-11-09","comments":""},{"title":"One of Us Is Lying","author":"Karen M. McManus","tier":"S","date":"2021-11-13","comments":""},{"title":"The Final Empire Mistborn","author":"Brandon Sanderson","tier":"S++","date":"2021-11-29","comments":""},{"title":"The Body","author":"Bill Bryson","tier":"C","date":"2021-12-11","comments":""},{"title":"The Well of Ascension Mistborn","author":"Brandon Sanderson","tier":"S++","date":"2022-01-09","comments":""},{"title":"Five Kingdoms: The Rogue Knight","author":"Brandon Mull","tier":"A","date":"2022-01-12","comments":""},{"title":"Warbreaker","author":"Brandon Sanderson","tier":"S++","date":"2022-01-15","comments":""},{"title":"The Invisible Life of Addie LaRue","author":"V. E. Schwab","tier":"S","date":"2022-01-19","comments":""},{"title":"The Rithmatist","author":"Brandon Sanderson","tier":"A","date":"2022-01-23","comments":""},{"title":"The Way of Kings","author":"Brandon Sanderson","tier":"S","date":"2022-02-14","comments":""},{"title":"Five Kingdoms: Crystal Keepers","author":"Brandon Mull","tier":"S","date":"2022-02-19","comments":""},{"title":"Michael Vey: The Prisoner of Cell 25","author":"Richard Paul Evans","tier":"S","date":"2022-02-21","comments":""},{"title":"The Ballad Of Songbirds And Snakes: Hunger Games","author":"Suzanne Collins","tier":"S","date":"2022-02-24","comments":""},{"title":"Ready Player One","author":"Ernest Cline","tier":"B","date":"2022-02-26","comments":""},{"title":"I am Number Four","author":"Pittacus Lore","tier":"C","date":"2022-03-04","comments":""},{"title":"Michael Vey: Rise of the Elgen","author":"Richard Paul Evans","tier":"A","date":"2022-03-08","comments":""},{"title":"Five Kingdoms: Death Weavers","author":"Brandon Mull","tier":"S","date":"2022-03-10","comments":""},{"title":"Michael Vey: Battle of the Ampere","author":"Richard Paul Evans","tier":"A","date":"2022-03-15","comments":""},{"title":"Five Kingdoms: Time Jumpers","author":"Brandon Mull","tier":"S","date":"2022-03-26","comments":""},{"title":"The Hero of Ages: Mistborn","author":"Brandon Sanderson","tier":"S","date":"2022-04-01","comments":""},{"title":"Stormlight Archive: Words of Radiance","author":"Brandon Sanderson","tier":"S+","date":"2022-04-08","comments":""},{"title":"Humble Pie","author":"Matt Parker","tier":"A","date":"2022-04-10","comments":""},{"title":"Stormlight Archive 2.5: Edgedancer","author":"Brandon Sanderson","tier":"B","date":"2022-04-11","comments":""},{"title":"The Magician's Nephew","author":"C.S. Lewis","tier":"B","date":"2022-04-11","comments":""},{"title":"Star War Thawn Trilogy: Hier to the Empire","author":"Timothy Zahn","tier":"A","date":"2022-04-15","comments":""},{"title":"The Lion, The Witch, and the Wardrobe","author":"C.S. Lewis","tier":"A","date":"2022-04-16","comments":""},{"title":"The Horse and His Boy","author":"C.S. Lewis","tier":"S","date":"2022-06-26","comments":""},{"title":"Prince Caspian","author":"C.S. Lewis","tier":"B","date":"2022-06-26","comments":""},{"title":"The Final Empire Mistborn","author":"Brandon Sanderson","tier":"S++","date":"2022-07-10","comments":"Reread Mistborn and holy cow its so amazing WOW."},{"title":"The Awakening","author":"Nora Roberts","tier":"A","date":"2022-07-11","comments":"Might not recommned, adult content. Love the Isekai and drama and characters though. Quit the next book too much sex."},{"title":"The Voyage of the Dawntreader","author":"C.S. Lewis","tier":"A","date":"2022-07-15","comments":""},{"title":"The Silver Chair","author":"C.S. Lewis","tier":"A","date":"2022-07-18","comments":""},{"title":"The Final Battle","author":"C.S. Lewis","tier":"A","date":"2022-07-20","comments":""},{"title":"The 7 Habits of Highly Effective People","author":"Stephen R. Covey","tier":"S+","date":"2022-07-23","comments":"Reread to important!"},{"title":"The Beast Player","author":"Nahoko Uehashi","tier":"S","date":"2022-07-28","comments":""},{"title":"A Wizard of Earthsea","author":"Ursula K Le Guin","tier":"C","date":"2022-08-01","comments":""},{"title":"The Maze Runner","author":"James Dashner","tier":"S","date":"2022-08-04","comments":""},{"title":"The Lost Hero","author":"Rick Riordan","tier":"A","date":"2022-08-15","comments":""},{"title":"Spinning Silver","author":"Naomi Novik","tier":"S","date":"2022-08-20","comments":""},{"title":"The Eye of the World","author":"Robert Jordan","tier":"B","date":"2022-08-22","comments":"Start was really rough to get through but nearer to the end it got much better."},{"title":"The Son of Neptune","author":"Rick Riordan","tier":"S","date":"2022-08-23","comments":""},{"title":"The Colossus Rises","author":"Peter Lerangis","tier":"A","date":"2022-08-24","comments":""},{"title":"The Fifth Season","author":"M.K. Jemisin","tier":"B","date":"2022-08-31","comments":"super cool world but written by a girl"},{"title":"Mark of Athena","author":"Rick Riordan","tier":"A","date":"2022-09-05","comments":""},{"title":"Mexican Gothic","author":"Silvia Moreno-Garcia","tier":"A","date":"2022-09-07","comments":"Like Drakula but better."},{"title":"Uprooted","author":"Naomi Novik","tier":"C","date":"2022-09-08","comments":"Written by a girl."},{"title":"The Alloy of Law","author":"Brandon Sanderson","tier":"S","date":"2022-09-11","comments":""},{"title":"Warbreaker","author":"Brandon Sanderson","tier":"S++","date":"2022-09-15","comments":"S+ so far! Holy cow the ending is so amazing so far!"},{"title":"The House of Hades","author":"Rick Riordan","tier":"S","date":"2022-09-21","comments":""},{"title":"The Well of Ascension Mistborn","author":"Brandon Sanderson","tier":"S++","date":"2022-09-25","comments":"THIS IS THE BEST BOOK. Elend's king journey and the relationship stress and Vin's power, its all so awesome!"},{"title":"Shadows of Self","author":"Brandon Sanderson","tier":"A","date":"2022-09-27","comments":""},{"title":"A Deadly Education","author":"Naomi Novik","tier":"S","date":"2022-10-01","comments":""},{"title":"Oathbringer","author":"Brandon Sanderson","tier":"S","date":"2022-10-15","comments":""},{"title":"Rhythm of War","author":"Brandon Sanderson","tier":"S","date":"2022-11-04","comments":""},{"title":"The Last Graduate","author":"Naomi Novik","tier":"A","date":"2022-11-12","comments":"R"},{"title":"Alcatraz VS the Evil Librarians","author":"Brandon Sanderson","tier":"B","date":"2022-11-18","comments":""},{"title":"The Blood of Olympus","author":"Rick Riordan","tier":"A","date":"2022-11-21","comments":""},{"title":"Dune","author":"Frank Herbert","tier":"B","date":"2022-12-05","comments":"Reread. The book this is most similar to is the Bible and its kinda weird. Better the second time."},{"title":"Why We Sleep","author":"Matthew Walker","tier":"A","date":"2022-12-07","comments":""},{"title":"LOTR: The Fellowship of the Ring","author":"J.R.R. Tolkien","tier":"A","date":"2022-12-11","comments":""},{"title":"The Alchemyst","author":"Michael Scott","tier":"A","date":"2022-12-13","comments":""},{"title":"Dune: Messiah","author":"Frank Herbert","tier":"C","date":"2022-12-14","comments":"Really hate Paul complaining about not being able to stop what he foresaw himself doing."},{"title":"The Magician","author":"Michael Scott","tier":"B","date":"2022-12-16","comments":""},{"title":"Mistborn The Hero of Ages","author":"Brandon Sandersson","tier":"S","date":"2022-12-24","comments":"Reread. This book is a lot more logical and better reading it the second time. I no longer think it is too Deus Ex Machina as my first read."},{"title":"Elantris","author":"Brandon Sanderson","tier":"S","date":"2023-01-05","comments":""},{"title":"Red Queen","author":"Victoria Aveyard","tier":"A","date":"2023-01-10","comments":""},{"title":"Captivate","author":"Vanessa Van Edwards","tier":"S","date":"2023-01-20","comments":"Social skills book"},{"title":"The Sorceress","author":"Michael Scott","tier":"A","date":"2023-01-23","comments":""},{"title":"LOTR: The Two Towers","author":"J.R.R. Tolkein","tier":"A","date":"2023-01-31","comments":""},{"title":"The 5 Love Languages","author":"Gary Chapman","tier":"S","date":"2023-02-06","comments":"Very important relationship book."},{"title":"The Necromancer","author":"Michael Scott","tier":"A","date":"2023-02-11","comments":""},{"title":"The Warlock","author":"Michael Scott","tier":"A+","date":"2023-02-13","comments":""},{"title":"The Enchantress","author":"Michael Scott","tier":"A","date":"2023-02-16","comments":""},{"title":"Daring Greatly","author":"Brene Brown","tier":"B+","date":"2023-02-18","comments":""},{"title":"How to Be Yourself","author":"Ellen Hendrikson","tier":"A","date":"2023-02-19","comments":""},{"title":"A Short History of Drunkenness","author":"Mark Forsyth","tier":"A+","date":"2023-02-20","comments":""},{"title":"Homo Deus","author":"Yuval Noah Harari","tier":"S","date":"2023-02-22","comments":""},{"title":"The Way of Kings","author":"Brandon Sanderson","tier":"S++","date":"2023-02-26","comments":"Even better on reread!"},{"title":"Cultish","author":"Amanda Montell","tier":"A","date":"2023-02-28","comments":"Loved the book but way too woke and leftist."},{"title":"To All the Boys I've Loved Before","author":"Jenny Han","tier":"S++","date":"2023-03-03","comments":"So gooooood!!! Love the characters and drama and everything! Read it all in one sitting!"},{"title":"LOTR: The Return of the King","author":"J.R.R. Tolkien","tier":"C","date":"2023-03-03","comments":"Kinda like dune, I feel like I should like it but it's about setting and event not plot and characters."},{"title":"Cinder","author":"Marissa Meyer","tier":"S","date":"2023-03-09","comments":"Really suprisingly great!"},{"title":"The Beast Player","author":"Nahoko Uehashi","tier":"S","date":"2023-03-09","comments":"Reread"},{"title":"The Bands of Mourning (Mistborn)","author":"Brandon Sanderson","tier":"A","date":"2023-03-10","comments":""},{"title":"The Invisible Life of Addie LaRue","author":"V.E. Schwab","tier":"A","date":"2023-03-11","comments":"Reread"},{"title":"They Both Die at the End","author":"Adam Silvera","tier":"A","date":"2023-03-12","comments":""},{"title":"P.S. I Still Love You","author":"Jenny Han","tier":"S","date":"2023-03-13","comments":""},{"title":"Always and Forever, Lara Jean","author":"Jenny Han","tier":"S","date":"2023-03-13","comments":""},{"title":"Is Everyone Hanging Out Without Me? (And Other Concerns)","author":"Mindy Kaling","tier":"A","date":"2023-03-13","comments":""},{"title":"Sapiens","author":"Yuval Noah Harari","tier":"S","date":"2023-03-18","comments":""},{"title":"The Bomber Mafia","author":"Malcolm Gladwell","tier":"A","date":"2023-03-18","comments":"Air Power!"},{"title":"Work","author":"James Suzman","tier":"C","date":"2023-03-21","comments":""},{"title":"What Every Body is Saying","author":"Joe Navarro","tier":"A","date":"2023-03-24","comments":""},{"title":"Scarlet","author":"Marissa Meyer","tier":"A","date":"2023-03-25","comments":""},{"title":"Cress","author":"Marissa Meyer","tier":"S+","date":"2023-03-29","comments":""},{"title":"The Emperor's Soul","author":"Brandon Sanderson","tier":"A","date":"2023-03-31","comments":""},{"title":"Dawnshard","author":"Brandon Sanderson","tier":"B","date":"2023-04-03","comments":""},{"title":"Fairest: Levana's Story","author":"Marissa Meyer","tier":"S","date":"2023-04-05","comments":""},{"title":"White Sand 1","author":"Brandon Sanderson","tier":"D","date":"2023-04-06","comments":"Don't like any characters and nothing much happened. Also don't really like visual novels."},{"title":"Stars Above","author":"Marissa Meyer","tier":"A","date":"2023-04-13","comments":""},{"title":"Is Everyone Hanging Out Without Me? (And Other Concerns)","author":"Mindy Kaling","tier":"A","date":"2023-04-14","comments":""},{"title":"How to Talk So Little Kids Will Listen","author":"Joanna Faber","tier":"S","date":"2023-04-15","comments":""},{"title":"How To Be An Anti-racism","author":"Ibram X Kendi","tier":"A","date":"2023-04-20","comments":"Not sure if I agree yet but very good book."},{"title":"Arcanum Unbounded","author":"Brandon Sanderson","tier":"A","date":"2023-04-23","comments":""},{"title":"The Girl With The Dragon Tattoo","author":"Stieg Larsson","tier":"S","date":"2023-04-27","comments":"R and scary."},{"title":"The Golden Compass (His Dark Materials)","author":"Philip Pullman","tier":"A","date":"2023-04-29","comments":"Recommended by Sawin."},{"title":"All The Light We Cannot See","author":"Anthony Doerr","tier":"S","date":"2023-05-02","comments":"Recommended by Vana."},{"title":"21 Lessons For The 21st Century","author":"Yuval Noah Harari","tier":"S+","date":"2023-05-03","comments":""},{"title":"Words of Radiance Stormlight 2","author":"Brandon Sanderson","tier":"S++","date":"2023-05-10","comments":""},{"title":"Skyward","author":"Brandon Sanderson","tier":"S","date":"2023-05-15","comments":"Ebook, so amazing once I got into it!"},{"title":"Five Kingdoms Sky Raiders","author":"Brandon Mull","tier":"A","date":"2023-05-23","comments":"reread"},{"title":"Sapiens","author":"Yuval Noah Harari","tier":"S","date":"2023-06-01","comments":"reread"},{"title":"Homo Deus","author":"Yuval Noah Harari","tier":"S","date":"2023-06-04","comments":"reread"},{"title":"21 Lessons For The 21st Century","author":"Yuval Noah Harari","tier":"S+","date":"2023-06-05","comments":"reread"},{"title":"Golden Enclaves (Scholarmance)","author":"Naomi Novik","tier":"A","date":"2023-06-15","comments":""},{"title":"Neverwhere","author":"Neil Gaiman","tier":"A","date":"2023-06-18","comments":"Amazing world, lacking in character development."},{"title":"The Scorch Trials","author":"James Dashner","tier":"A","date":"2023-06-20","comments":""},{"title":"The Death Cure","author":"James Dashner","tier":"S","date":"2023-06-21","comments":"That ending, no way! Edge of my seat the entire series, amazing!"},{"title":"A World Without Heros Beyonders","author":"Brandon Mull","tier":"S+","date":"2023-06-25","comments":"Reread."},{"title":"Seeds of Rebellion","author":"Brandon Mull","tier":"S+","date":"2023-06-26","comments":"Reread."},{"title":"Golden Girl","author":"Elin Hilderbrand","tier":"A","date":"2023-06-27","comments":""},{"title":"Oathbringer Stormlight 3","author":"Brandon Sanderson","tier":"A","date":"2023-07-07","comments":"Reread. So many amazing parts but also sooo long and sometimes not the most exciting."},{"title":"Talking to Strangers","author":"Malcolm Gladwell","tier":"B","date":"2023-07-08","comments":""},{"title":"Warbreaker","author":"Brandon Sanderson","tier":"S++","date":"2023-07-11","comments":"Reread x2. so amazing every time"},{"title":"The Lost Metal","author":"Brandon Sanderson","tier":"B+","date":"2023-07-14","comments":"A bit too much divine intervention and stuff."},{"title":"The Summer I Turned Pretty","author":"Jenny Han","tier":"A","date":"2023-07-23","comments":"Great read, not sure about that ending, heart touching."},{"title":"The Power of Habit","author":"Charles Duhigg","tier":"S","date":"2023-07-25","comments":""},{"title":"You Shouldn't Have Come Here","author":"Jeneva Rose","tier":"A","date":"2023-07-29","comments":"scary twisty. R."},{"title":"Smarter Faster Better","author":"Charles Duhigg","tier":"S+","date":"2023-07-31","comments":""},{"title":"The Starch Solution","author":"John A. McDougal, M.D. and Mary McDougal","tier":"S+","date":"2023-08-04","comments":"Wow, I really forgot this but I really believe it now. This is a comprehensive perfect way to eat for health and longevity."},{"title":"Beyonders Chasing the Prophecy","author":"Brandon Mull","tier":"S++","date":"2023-08-06","comments":"Amazing series. Heartwarming story and lovable characters. Reading comes quick and easy. Reread more."},{"title":"Is Everyone Hanging Out Without Me","author":"Mindy Kaling","tier":"S+","date":"2023-08-07","comments":""},{"title":"Why Not Me?","author":"Mindy Kaling","tier":"B","date":"2023-08-07","comments":"Some funny bits but mostly serious and written for girls."},{"title":"The Giver","author":"Lois Lowry","tier":"S","date":"2023-08-11","comments":""},{"title":"How Not to Die","author":"Dr. Greger","tier":"A","date":"2023-08-20","comments":""},{"title":"Fourth Wing","author":"Rebecca Yarros","tier":"S","date":"2023-08-23","comments":"Exciting story in epic world. R."},{"title":"Futureproof","author":"Kevin Roose","tier":"A","date":"2023-08-26","comments":""},{"title":"Blink","author":"Malcolm Gladwell","tier":"A","date":"2023-08-28","comments":""},{"title":"I'm Glad My Mom Died","author":"Jennette McCurdy","tier":"S+","date":"2023-08-30","comments":"Very heartbreaking but so good."},{"title":"The Final Empire Mistborn","author":"Brandon Sanderson","tier":"S++","date":"2023-09-03","comments":"Reread. Amazing! Love the crew and the intrigue and the ending is perfect. Really understood the foreshadowing and ending a lot better this time, I think."},{"title":"When God Writes Your Love Story","author":"Eric & Leslie Ludy","tier":"S+++","date":"2023-09-03","comments":"Beautiful. Cried many times reading this. Give God the pen for your love story (and life),"},{"title":"When God Writes Your Love Story","author":"Eric & Leslie Ludy","tier":"S+++","date":"2023-09-04","comments":"Read it again as it was so good. Not quite as exciting the second time but still beautiful."},{"title":"The Rogue Knight (Five Kingdoms)","author":"Brandon Mull","tier":"A","date":"2023-09-11","comments":"Reread. Good fun."},{"title":"Five Kingdoms: Crystal Keepers","author":"Brandon Mull","tier":"S","date":"2023-09-12","comments":"Reread. Maybe best in the series."},{"title":"Eragon","author":"Christopher Paolini","tier":"A","date":"2023-09-16","comments":"Reread."},{"title":"The Lightning Thief Percy Jackson","author":"Rick Riordan","tier":"A","date":"2023-09-21","comments":"Reread."},{"title":"Sapiens","author":"Yuval Noah Harari","tier":"S","date":"2023-09-24","comments":"Reread."},{"title":"Five Kingdoms Death Weavers","author":"Brandon Mull","tier":"S+","date":"2023-09-25","comments":"Reread."},{"title":"Yumi and the Nightmare Painter","author":"Brandon Sanderson","tier":"S","date":"2023-09-27","comments":""},{"title":"Five Kingdoms Time Jumpers","author":"Brandon Mull","tier":"S+","date":"2023-09-28","comments":"Reread."},{"title":"A Short History of Drunkenness","author":"Mark Forsyth","tier":"A+","date":"2023-10-01","comments":"Reread."},{"title":"Attached","author":"Amir Levine, Rachel Heller","tier":"A","date":"2023-10-02","comments":""},{"title":"12 Rules for Life","author":"Jordan Peterson","tier":"B","date":"2023-10-05","comments":""},{"title":"Empire of Pain","author":"Patrick Radden Keefe","tier":"S","date":"2023-10-13","comments":""},{"title":"How Not to Die Alone","author":"Logan Ury","tier":"S","date":"2023-10-15","comments":""},{"title":"How Not to Die Alone","author":"Logan Ury","tier":"S","date":"2023-10-16","comments":"reread"},{"title":"The Sea of Monsters Percy Jackson","author":"Rick Riordan","tier":"A","date":"2023-10-20","comments":"reread"},{"title":"Woke, Inc.","author":"Vivek Ramaswamy","tier":"S","date":"2023-10-22","comments":""},{"title":"The Courage to Be Disliked","author":"Fumitake Koga, Ichiro Kishimi","tier":"S","date":"2023-11-03","comments":""},{"title":"Becoming Free Indeed","author":"Jinger Duggar Vuolo","tier":"S","date":"2023-11-21","comments":""},{"title":"The Total Money Makeover","author":"Dave Ramsey","tier":"S","date":"2023-11-23","comments":""},{"title":"Neverwhere","author":"Neil Gaiman","tier":"S++","date":"2023-12-10","comments":"So amazing. I love the Maquis de Carabas! Islington is so cool too and Croup and Vandamar!"},{"title":"Four Thousand Weeks","author":"Oliver Burkeman","tier":"C","date":"2023-12-11","comments":""},{"title":"Humble Pie","author":"Matt Parker","tier":"A","date":"2023-12-13","comments":""},{"title":"The Alchemyst","author":"Michael Scott","tier":"B","date":"2023-12-19","comments":""},{"title":"The Magician","author":"Michael Scott","tier":"B","date":"2024-01-07","comments":""},{"title":"A Deadly Education","author":"Naomi Novik","tier":"A","date":"2024-01-23","comments":""},{"title":"Mere Christianity","author":"C.S. Lewis","tier":"A","date":"2024-02-13","comments":""},{"title":"The Frugal Wizard's Handbook For Surviving Medieval England","author":"Brandon Sanderson","tier":"A","date":"2024-03-09","comments":""},{"title":"Five Kingdoms: Sky Raiders","author":"Brandon Mull","tier":"S++","date":"2024-03-16","comments":""},{"title":"Mistborn Final Empire","author":"Brandon Sanderson","tier":"S++","date":"2024-03-29","comments":""},{"title":"Michael Vey: The Prisoner of Cell 25","author":"Richard Paul Evans","tier":"S","date":"2024-03-30","comments":""},{"title":"Michael Vey: Rise of the Elgen","author":"Richard Paul Evans","tier":"A","date":"2024-04-03","comments":""},{"title":"Guns, Germs, and Steel","author":"Jared Diamond","tier":"A","date":"2024-04-13","comments":""},{"title":"The Way of Kings","author":"Brandon Sanderson","tier":"S++","date":"2024-04-28","comments":""},{"title":"Counting the Cost","author":"Jill Duggar","tier":"S+","date":"2024-05-02","comments":"Amazing wisdom"},{"title":"Becoming Free Indeed","author":"Jinger Duggar Vuolo","tier":"S+","date":"2024-05-04","comments":""},{"title":"The Hunger Games","author":"Suzanne Collins","tier":"S","date":"2024-05-05","comments":""},{"title":"Beyonders 1: A World Without Heroes","author":"Brandon Mull","tier":"S++","date":"2024-05-14","comments":""},{"title":"Girl, Wash Your Face","author":"Rachel Hollis","tier":"A","date":"2024-05-15","comments":""},{"title":"The Empire of Pain","author":"Patrick Radden Keefe","tier":"A+","date":"2024-05-30","comments":""},{"title":"Five Kingdoms: The Rogue Knight","author":"Brandon Mull","tier":"S++","date":"2024-06-10","comments":""},{"title":"How to Talk so Kids Will Listen and Listen so Kids Will Talk","author":"Adele Faber, Elaine Mazlish","tier":"S","date":"2024-06-14","comments":""},{"title":"Warbreaker","author":"Brandon Sanderson","tier":"S+","date":"2024-06-21","comments":""},{"title":"Beyonders 2: Seeds of Rebellion","author":"Brandon Mull","tier":"S+","date":"2024-06-22","comments":""},{"title":"Five Kingdoms: Sky Raiders","author":"Brandon Mull","tier":"A+","date":"2024-06-22","comments":"Reread middle time in between and read it with brother"},{"title":"Beyonders 3: Chasing the Prophecy","author":"Brandon Mull","tier":"S+++","date":"2024-06-24","comments":""},{"title":"Five Kingdoms: The Rogue Knight","author":"Brandon Mull","tier":"S","date":"2024-06-27","comments":""},{"title":"Five Kingdoms: Crystal Keepers","author":"Brandon Mull","tier":"S+","date":"2024-06-30","comments":""},{"title":"Ender's Game","author":"Orson Scott Card","tier":"S+++","date":"2024-07-04","comments":""},{"title":"Five Kingdoms: Death Weavers","author":"Brandon Mull","tier":"S","date":"2024-07-04","comments":""},{"title":"Five Kingdoms: Time Jumpers","author":"Brandon Mull","tier":"S","date":"2024-07-10","comments":""},{"title":"Hillbilly Elegy","author":"J.D. Vance","tier":"S-","date":"2024-07-17","comments":""},{"title":"Speechless","author":"Michael Knowles","tier":"S","date":"2024-07-19","comments":""},{"title":"Keeper of the Lost Cities","author":"Shannon Messenger","tier":"S","date":"2024-07-21","comments":""},{"title":"Keeper of the Lost Cities: Exile","author":"Shannon Messenger","tier":"S+","date":"2024-07-23","comments":""},{"title":"When God Writes Your Love Story","author":"Eric & Leslie Ludy","tier":"S+++","date":"2024-07-25","comments":""},{"title":"Keeper of the Lost Cities: Everblaze","author":"Shannon Messenger","tier":"A+","date":"2024-07-26","comments":""},{"title":"Keeper of the Lost Cities: Neverseen","author":"Shannon Messenger","tier":"A+","date":"2024-08-02","comments":""},{"title":"Keeper of the Lost Cities: Lodestar","author":"Shannon Messenger","tier":"A+","date":"2024-08-05","comments":""},{"title":"History (M.I. Finney selections in the Portable Greek Historians)","author":"Herodotus","tier":"A","date":"2024-09-10","comments":"Really loved this and all the great quotes and speeches!"},{"title":"Thank God for Bitcoin","author":"Robert Breedlove, et all","tier":"A+","date":"2024-09-15","comments":"The corruption and negative consequences of fiat money are crazy, never thought about that before!"},{"title":"The Crusades Through Arab Eyes","author":"Amin Maalouf","tier":"A","date":"2024-10-07","comments":""},{"title":"Leo Africanus","author":"Amin Maalouf","tier":"A","date":"2024-10-21","comments":""},{"title":"The Real Anthony Fauci","author":"Robert F Kennedy Jr","tier":"S+","date":"2024-10-21","comments":"Amazing! Opened my eyes to so much corruption! The real fight isn't left vs right but corruption and malincentives are the real issue."},{"title":"War","author":"Bob Woodward","tier":"B+","date":"2024-10-25","comments":"Good info on the behind the scenes of the current wars. Terribly partisan and anti-Trump, biased throughout the book. Good to see from the view of the other side."},{"title":"The Right Side of History","author":"Ben Shapiro","tier":"S+","date":"2024-10-27","comments":"Awesome foundational book on why the West is great and why it is falling"},{"title":"How to Destroy America in Three Easy Steps","author":"Ben Shapiro","tier":"S++","date":"2024-10-29","comments":"Amazing, explains our division in America and tells the American story from both perspectives"},{"title":"Mistborn: The Well of Ascension","author":"Brandon Sanderson","tier":"S++","date":"2024-11-11","comments":""},{"title":"Unwoke","author":"Ted Cruz","tier":"S","date":"2024-11-13","comments":""},{"title":"Bibi","author":"Benjamin Netanyahu","tier":"S++","date":"2024-11-15","comments":""},{"title":"The Authoritarian Moment","author":"Ben Shapiro","tier":"A+","date":"2024-11-16","comments":""},{"title":"Neverwhere","author":"Neil Gaiman","tier":"S++","date":"2024-11-26","comments":"Beautiful language. So quotable."},{"title":"End the Fed","author":"Ron Paul","tier":"B+","date":"2024-12-09","comments":""},{"title":"Storm of Steel","author":"Ernest Junger","tier":"A","date":"2024-12-10","comments":"For War class, about WW1."},{"title":"Democracy: The God That Failed","author":"Hans-Hermann Hoppe","tier":"S","date":"2025-01-11","comments":"Anarcho-capitalism perfectly explained fully awesome!"},{"title":"Boom!","author":"Gen John \"Dragon\" Teichert (Ret)","tier":"A+","date":"2025-01-23","comments":""},{"title":"Beyonders 1: A World Without Heroes","author":"Brandon Mull","tier":"S+++","date":"2025-01-25","comments":""},{"title":"Beyonders 2: Seeds of Rebellion","author":"Brandon Mull","tier":"S+++","date":"2025-01-26","comments":""},{"title":"Beyonders 3: Chasing the Prophecy","author":"Brandon Mull","tier":"S4+","date":"2025-01-27","comments":""},{"title":"The War on Warriors","author":"Pete Hegseth","tier":"A+","date":"2025-01-28","comments":""},{"title":"A Short History of Man","author":"Hans-Herman Hoppe","tier":"S++","date":"2025-02-02","comments":"Awesome, short and foundational anarcho-capitalist book."},{"title":"For Love of Country","author":"Tulsi Gabbard","tier":"S","date":"2025-02-02","comments":""},{"title":"You're Not Enough (And That's Okay)","author":"Allie Beth Stuckey","tier":"S+++","date":"2025-02-03","comments":"Anti self-love and self-esteem.  Forget yourself, accept that you are not enough and rely on God."},{"title":"Anatomy of the State","author":"Murray N. Rothbard","tier":"B+","date":"2025-02-04","comments":"Pretty basic, wish it had more. Also read like 3 hours of The Road to Serfdom around this time by Heyak buy it was also simple and boring."},{"title":"A Short History of Man","author":"Hans-Herman Hoppe","tier":"S++","date":"2025-02-05","comments":"Reread just 3 days after first read, compact and so good. Disagree a bit on intelligence part in favor of evolution of ideas but the essay From Aristocracy to Monarchy to Democracy A Tale of Moral and Economic folly and decay is just too good. Also, read 6 out of 8 hours of A Theory of Socialism and Capitalism but it was very slow, technical, and boring."},{"title":"Basic Economics","author":"Thomas Sowell","tier":"S+","date":"2025-02-13","comments":"Great pretty much Austrian economics, basic economics."},{"title":"What Has Government Done to Our Money?","author":"Murray N. Rothbard","tier":"A-","date":"2025-02-24","comments":""},{"title":"The Collapse of Parenting","author":"Leonard Sax","tier":"A+","date":"2025-02-24","comments":"Last chapter and conclusion and cultural analysis is crazy amazing. Basically, authoritative parenting beats authoritarian and permissive parenting. Make the parent child relationship the most important relationship in the child's life."},{"title":"Economic Policy: Thoughts for Today and Tomorrow","author":"Ludwig von Mises","tier":"S++","date":"2025-02-24","comments":"Beautiful and concise summation of Austrian economics' big ideas. Social, capitalism, and especially economic interventionism are fully illustrated. Interventionism creating pressure groups instead of political parties was my favorite part. Mises is not ancap, but favors free markets and democracy without economic interventionism which seems pretty good too and probably very possible to achieve."},{"title":"The Myth of the Rational Voter","author":"Bryan Caplan","tier":"A","date":"2025-02-25","comments":"Rational irrationality"},{"title":"Is Everyone Hanging Out Without Me?","author":"Mindy Kaling","tier":"S++","date":"2025-02-26","comments":"Hilarious and unexpectedly wise."},{"title":"Prayers for a Nation","author":"Gen John \"Dragon\" Teichert (Ret)","tier":"A","date":"2025-02-26","comments":""},{"title":"For a New Liberty","author":"Murray N. Rothbard","tier":"S+++","date":"2025-02-28","comments":"Perfect libertarianism, anarcho-capitalism."},{"title":"Basic Economics","author":"Thomas Sowell","tier":"S+++","date":"2025-03-08","comments":"Reread, such great Austrian economics."},{"title":"The Marxification of Education","author":"James Lindsay","tier":"B+","date":"2025-03-09","comments":""},{"title":"The Anxious Generation","author":"Jonathan Haidt","tier":"S","date":"2025-03-15","comments":"Play-based childhood vs phone-based childhood"},{"title":"Five Kingdoms 1: Sky Raiders","author":"Brandon Mull","tier":"S++","date":"2025-03-22","comments":""},{"title":"The School Revolution","author":"Ron Paul","tier":"S","date":"2025-03-23","comments":"Homeschooling based"},{"title":"Democracy: The God That Failed","author":"Hans-Hermann Hoppe","tier":"S+","date":"2025-03-23","comments":""},{"title":"Five Kingdoms 2: The Rogue Knight","author":"Brandon Mull","tier":"S++","date":"2025-03-23","comments":""},{"title":"The Revolution","author":"Ron Paul","tier":"S","date":"2025-03-24","comments":""},{"title":"Against Intellectual Property","author":"N. Stephan Kinsella","tier":"A+","date":"2025-03-24","comments":""},{"title":"Everything is Tuberculosis","author":"John Green","tier":"B-","date":"2025-03-26","comments":"Doesn't have a clue about basic economics, yet writes with authority about it."},{"title":"The Anti-Greed Gospel","author":"Malcolm Foley","tier":"A+","date":"2025-03-26","comments":"Actually a good book despite being wrong on a lot and way too many random thinkers quoted. Learned and thought a lot because of this book."},{"title":"The Machinary of Freedom","author":"David Friedman","tier":"S4+","date":"2025-03-27","comments":"Perfect anarcho capitalism, free from the dumb stuff of libertarian ethics. Actually addresses the faults of libertarian ethics and suggests better hinted objective morality like I hold. Hits it out of the park with negative externalities and why gov makes it worse. Beautiful argument against climate activists. Great realist foreign policy. I think this might be the best politics I've read. Also amazing on education."},{"title":"The Betrayal of the American Right","author":"Murray N. Rothbard","tier":"S","date":"2025-03-29","comments":"Good overview of the history of the libertarian movements alliances with the two parties throughout time. Great for understanding what the republican party really is."},{"title":"Abundance","author":"Ezra Klein, Derek Thompson","tier":"A+","date":"2025-04-05","comments":"Great book but man this is evil. Basically strip away the restrictions on government so that it can do more and more. Supply side authoritarianism."},{"title":"The Machinary of Freedom","author":"David Friedman","tier":"S4+","date":"2025-04-06","comments":""},{"title":"Legal Systems Very Different From Ours","author":"David Friedman","tier":"S-","date":"2025-04-09","comments":""},{"title":"The Chronicles Of Narnia: The Lion, the Witch & the Wardrobe","author":"C.S. Lewis","tier":"A","date":"2025-04-10","comments":""},{"title":"Mistborn 3: The Hero of Ages","author":"Brandon Sanderson","tier":"S+++","date":"2025-04-12","comments":""},{"title":"Warbreaker","author":"Brandon Sanderson","tier":"S+++","date":"2025-04-15","comments":""},{"title":"All the President's Money","author":"James Comer","tier":"B","date":"2025-04-18","comments":""},{"title":"Toxic Empathy","author":"Allie Beth Stuckey","tier":"A","date":"2025-04-19","comments":""},{"title":"Seven Things You Can't Say About China","author":"Tom Cotton","tier":"B","date":"2025-04-19","comments":""},{"title":"When God Writes Your Love Story","author":"Eric & Leslie Ludy","tier":"S4+","date":"2025-05-06","comments":""},{"title":"Five Kingdoms 3: Crystal Keepers","author":"Brandon Mull","tier":"S+++","date":"2025-05-20","comments":""},{"title":"No Compromise: The Life Story of Keith Green","author":"Brandon Mull","tier":"S+++","date":"2025-05-21","comments":""},{"title":"Five Kingdoms 4: Death Weavers","author":"Brandon Mull","tier":"S+++","date":"2025-05-21","comments":""},{"title":"Five Kingdoms 5: Time Jumpers","author":"Brandon Mull","tier":"S4+","date":"2025-05-23","comments":""},{"title":"Stormlight Archive 1: The Way of Kings","author":"Brandon Sanderson","tier":"S+++","date":"2025-06-02","comments":""},{"title":"Stormlight Archive 2: Words of Radiance","author":"Brandon Sanderson","tier":"S+++","date":"2025-06-07","comments":""},{"title":"Stormlight Archive 2.5: Edgedancer","author":"Brandon Sanderson","tier":"S-","date":"2025-06-10","comments":""},{"title":"Full Automated Luxury Communism","author":"Aaron Bastani","tier":"S++","date":"2025-07-02","comments":""},{"title":"Physics for Future Presidents","author":"Richard A. Muller","tier":"S-","date":"2025-07-09","comments":""},{"title":"Project Hail Mary","author":"Andy Weir","tier":"S+++","date":"2025-07-13","comments":""},{"title":"The Lie: Evolution and Millions of Years","author":"Ken Ham","tier":"S","date":"2025-07-24","comments":""},{"title":"Becoming Free Indeed","author":"Jinger Duggar Vuolo","tier":"A","date":"2025-07-25","comments":""},{"title":"Counting the Cost","author":"Jill Duggar, Derick Dillard","tier":"A","date":"2025-07-26","comments":""},{"title":"The New Answers Book 1","author":"Ken Ham","tier":"A","date":"2025-08-02","comments":""},{"title":"Churchill, Hitler, and the Unnecessary War","author":"Patrick J. Buchanan","tier":"S++","date":"2025-08-06","comments":""},{"title":"Beyonders 1: A World Without Heroes","author":"Brandon Mull","tier":"S+++","date":"2025-08-20","comments":""},{"title":"Beyonders 2: Seeds of Rebellion","author":"Brandon Mull","tier":"S+++","date":"2025-08-22","comments":""},{"title":"Beyonders 3: Chasing the Prophecy","author":"Brandon Mull","tier":"S4+","date":"2025-08-23","comments":""},{"title":"Five Kingdoms 1: Sky Raiders","author":"Brandon Mull","tier":"S+++","date":"2025-09-04","comments":""},{"title":"Five Kingdoms 2: The Rogue Knight","author":"Brandon Mull","tier":"S+++","date":"2025-09-05","comments":""},{"title":"Lions and Scavengers","author":"Ben Shapiro","tier":"S","date":"2025-09-06","comments":""},{"title":"Five Kingdoms 3: Crystal Keepers","author":"Brandon Mull","tier":"S+++","date":"2025-09-07","comments":""},{"title":"Five Kingdoms 4: Death Weavers","author":"Brandon Mull","tier":"S+++","date":"2025-09-08","comments":""},{"title":"Five Kingdoms 5: Time Jumpers","author":"Brandon Mull","tier":"S+++","date":"2025-09-12","comments":""},{"title":"Fablehaven","author":"Brandon Mull","tier":"B+","date":"2025-11-04","comments":""},{"title":"Beyonders 1: A World Without Heroes","author":"Brandon Mull","tier":"S+++","date":"2025-11-06","comments":""},{"title":"Beyonders 2: Seeds of Rebellion","author":"Brandon Mull","tier":"S+++","date":"2025-11-07","comments":""},{"title":"Beyonders 3: Chasing the Prophecy","author":"Brandon Mull","tier":"S4+","date":"2025-11-08","comments":""},{"title":"Range","author":"David Epstein","tier":"A+","date":"2026-01-27","comments":""}];
+
+const MOVIES = [{"title":"Harry Potter","tier":"A","date":"2021-09-07","comments":""},{"title":"Hobbit","tier":"A","date":"2021-09-17","comments":""},{"title":"Lord of the Rings","tier":"A","date":"2021-09-21","comments":""},{"title":"Alladin OG","tier":"A","date":"2022-08-01","comments":""},{"title":"Megamind","tier":"S","date":"2022-08-04","comments":""},{"title":"How to Train Your Dragon","tier":"B","date":"2022-08-07","comments":""},{"title":"Dune","tier":"A","date":"2022-08-07","comments":""},{"title":"Black Panther: Wakanda Forever","tier":"A","date":"2022-11-15","comments":""},{"title":"The Starving Games","tier":"A","date":"2022-12-26","comments":""},{"title":"The Perfect Score","tier":"A","date":"2023-01-01","comments":""},{"title":"Mean Girls","tier":"S+","date":"2023-01-02","comments":""},{"title":"Easy A","tier":"B","date":"2023-01-03","comments":""},{"title":"Puss in Boots","tier":"A","date":"2023-02-14","comments":""},{"title":"Creed 3","tier":"A","date":"2023-03-21","comments":""},{"title":"John Wick 4","tier":"A","date":"2023-04-04","comments":""},{"title":"Zootopia","tier":"S","date":"2023-04-06","comments":""},{"title":"D&D: Honor Among Theives","tier":"A","date":"2023-05-19","comments":""},{"title":"Your Name","tier":"S+","date":"2023-05-24","comments":""},{"title":"How to Lose a Guy in 10 Days","tier":"S","date":"2023-05-30","comments":""},{"title":"Spiderman Across the Spiderverse","tier":"S+","date":"2023-06-06","comments":"Gwen is queen \ud83d\udc51."},{"title":"Creed 2","tier":"S","date":"2023-06-11","comments":""},{"title":"Hotel Transylvania","tier":"A","date":"2023-06-11","comments":""},{"title":"Creed","tier":"A","date":"2023-06-11","comments":""},{"title":"Dune","tier":"C","date":"2023-06-12","comments":"Rewatch."},{"title":"Everything Everywhere All at Once","tier":"B","date":"2023-06-12","comments":""},{"title":"Shawshank Redemption","tier":"A","date":"2023-07-22","comments":""},{"title":"Oppenheimer","tier":"S","date":"2023-07-31","comments":""},{"title":"Shang Chi and the Legend of the Ten Rings","tier":"C","date":"2023-08-13","comments":""},{"title":"Father of the Bride (2022)","tier":"C","date":"2023-08-13","comments":"Made me lose hope in marriage and society."},{"title":"Interstellar","tier":"B","date":"2023-08-13","comments":""},{"title":"John Wick","tier":"A","date":"2023-08-13","comments":""},{"title":"The Lego Batman Movie","tier":"A","date":"2023-08-13","comments":""},{"title":"Dune","tier":"B","date":"2023-08-14","comments":"Rewatch with family, father liked it."},{"title":"Blue Beetle","tier":"B","date":"2023-08-27","comments":"Only reason to watch is for the girl."},{"title":"Hocus Pocus","tier":"S","date":"2023-10-13","comments":""},{"title":"Hocus Pocus","tier":"A","date":"2023-10-31","comments":"Rewatch"},{"title":"Napoleon","tier":"S-","date":"2023-12-16","comments":""},{"title":"Sicario","tier":"A","date":"2024-02-23","comments":""},{"title":"The Iron Claw","tier":"A","date":"2024-03-01","comments":""},{"title":"Dune 2","tier":"S","date":"2024-04-07","comments":""},{"title":"Shrek","tier":"S","date":"2024-04-14","comments":""},{"title":"The Ministry of Ungentlemanly Warfare","tier":"S","date":"2024-04-23","comments":""},{"title":"Tangled","tier":"S","date":"2024-04-27","comments":""},{"title":"Star Wars Episode 1 The Phantom Menace","tier":"S++","date":"2024-05-07","comments":"Fell in love with Padme \ud83d\ude0d"},{"title":"Zoolander","tier":"S","date":"2024-05-15","comments":""},{"title":"The Hunger Games: The Ballad of Songbirds & Snakes","tier":"B","date":"2024-05-15","comments":""},{"title":"Barbie Movies","tier":"B","date":"2024-05-15","comments":"Fun but not sure about the message"},{"title":"Trolls 3: Band Together","tier":"A","date":"2024-05-17","comments":""},{"title":"Meet the Parents","tier":"A","date":"2024-05-18","comments":""},{"title":"Me, Earl, and the Dying Girl","tier":"A","date":"2024-05-22","comments":""},{"title":"Hotshot","tier":"A","date":"2024-05-23","comments":"Spoof"},{"title":"The Barbie Movie","tier":"A","date":"2024-05-23","comments":"Subversive black pill mgtow masterpiece?"},{"title":"Legally Blonde","tier":"S","date":"2024-05-24","comments":""},{"title":"The Other Zoey","tier":"S","date":"2024-05-24","comments":"Wow. Crazy cringe but so fun watching it with the boys!"},{"title":"The Day After Tomorrow","tier":"B+","date":"2024-05-26","comments":"Crazy weather movie"},{"title":"Trolls 2: World Tour","tier":"B+","date":"2024-05-30","comments":""},{"title":"Dune","tier":"B+","date":"2024-05-30","comments":""},{"title":"Arrival","tier":"A-","date":"2024-05-30","comments":""},{"title":"Ocean's Eleven","tier":"A","date":"2024-07-13","comments":""},{"title":"The Accountant","tier":"S-","date":"2024-07-29","comments":""},{"title":"Office Space","tier":"A+","date":"2024-08-01","comments":""},{"title":"The Proposal","tier":"F","date":"2024-08-05","comments":"Torture at COTW"},{"title":"Star Wars 2: Attack of the Clones","tier":"C+","date":"2024-08-07","comments":"Terrible acting at many parts, just hard to watch."},{"title":"Baby Driver","tier":"S","date":"2024-08-08","comments":""},{"title":"The Ministry of Ungentlemanly Warfare","tier":"A-","date":"2024-08-10","comments":"Rewatch"},{"title":"Lord of the Rings: The Fellowship of the Ring","tier":"S","date":"2024-08-12","comments":""},{"title":"Lord of the Rings: The Two Towers","tier":"S+","date":"2024-08-19","comments":""},{"title":"Lord of the Rings: The Return of the King","tier":"S+","date":"2024-08-20","comments":""},{"title":"Pulp Fiction","tier":"B+","date":"2024-08-25","comments":""},{"title":"Iron Man","tier":"B-","date":"2024-08-25","comments":""},{"title":"Lord of the Rings: The Fellowship of the Ring","tier":"S+","date":"2024-09-02","comments":""},{"title":"Lord of the Rings: The Two Towers","tier":"S+","date":"2024-09-02","comments":""},{"title":"Lord of the Rings: The Return of the King","tier":"S+","date":"2024-09-02","comments":""},{"title":"Cinderella (Live Action)","tier":"S+++","date":"2024-09-20","comments":"New #1 movie"},{"title":"Seven","tier":"A","date":"2024-09-27","comments":""},{"title":"Megalopolis","tier":"S-","date":"2024-09-29","comments":"Hilarious, absurd, can't tell if S or C"},{"title":"The Hangover 2","tier":"A+","date":"2024-10-10","comments":""},{"title":"Hot Fuzz","tier":"B+","date":"2024-10-11","comments":""},{"title":"Borat","tier":"S-","date":"2024-10-13","comments":""},{"title":"Am I Racist?","tier":"A","date":"2024-11-08","comments":""},{"title":"Inception","tier":"S++","date":"2024-11-12","comments":""},{"title":"Andor","tier":"S-","date":"2024-11-24","comments":""},{"title":"Arcane S1","tier":"S++","date":"2024-12-04","comments":""},{"title":"Die Hard","tier":"B+","date":"2024-12-07","comments":""},{"title":"Wicked Act 1","tier":"S++","date":"2024-12-17","comments":""},{"title":"Batman Begins","tier":"A-","date":"2024-12-19","comments":""},{"title":"The Dark Knight","tier":"A","date":"2024-12-20","comments":""},{"title":"Zoolander","tier":"S","date":"2024-12-21","comments":""},{"title":"Elf","tier":"S","date":"2024-12-25","comments":""},{"title":"Bladerunner 2049","tier":"C+","date":"2025-01-06","comments":"Wife dies and it ruins the ending"},{"title":"Parks and Rec S1-7?","tier":"S++","date":"2025-01-10","comments":"Amazing watch with parents! Estimated start date."},{"title":"The Greatest Showman","tier":"S+++","date":"2025-02-03","comments":""},{"title":"Pitch Perfect","tier":"S++","date":"2025-02-28","comments":""},{"title":"Star Wars Ep 3 Revenge of the Sith","tier":"S","date":"2025-03-10","comments":""},{"title":"Wreck-It Ralph","tier":"S+++","date":"2025-03-11","comments":""},{"title":"The Chronicles Of Narnia: The Lion, the Witch & the Wardrobe","tier":"S++","date":"2025-04-05","comments":""},{"title":"The Chronicles Of Narnia: Prince Caspian","tier":"S++","date":"2025-04-06","comments":""},{"title":"The Chronicles Of Narnia: The Voyage of the Dawn Treader","tier":"S-","date":"2025-04-08","comments":""},{"title":"The Princess Bride","tier":"S++","date":"2025-04-09","comments":""},{"title":"The Lego Movie","tier":"A","date":"2025-04-13","comments":""},{"title":"Meet the Robinsons","tier":"A+","date":"2025-04-14","comments":"Childlike joy and hope, I need this, I love it."},{"title":"Cloudy with a Chance of Meatballs","tier":"B","date":"2025-04-16","comments":""},{"title":"Cheaper by the Dozen","tier":"B","date":"2025-07-03","comments":"Very frustrated by how over the top evil all the kids are, the parents are way too terrible at parenting."},{"title":"Idiocracy","tier":"A+","date":"2025-07-23","comments":""},{"title":"Moneyball","tier":"S+++","date":"2025-07-25","comments":""},{"title":"Sex Drive","tier":"S++","date":"2025-08-01","comments":""},{"title":"Behaving Badly","tier":"F","date":"2025-08-02","comments":""},{"title":"Monty Python and the Holy Grail","tier":"B","date":"2025-08-18","comments":""},{"title":"Paper Towns","tier":"S++","date":"2025-08-31","comments":""},{"title":"Bladerunner 2049","tier":"A","date":"2025-09-19","comments":""},{"title":"Jury Duty","tier":"S+","date":"2025-09-26","comments":""},{"title":"Spider-man: Homecoming","tier":"S++","date":"2025-11-09","comments":""},{"title":"Marvel The Avengers","tier":"B-","date":"2025-11-12","comments":""},{"title":"Avengers: Age of Ultron","tier":"B","date":"2025-11-13","comments":""},{"title":"Star Wars 4: A New Hope","tier":"S+++","date":"2025-12-05","comments":""},{"title":"Star Wars 5: The Empire Strikes Back","tier":"S","date":"2025-12-27","comments":""},{"title":"Star Wars 6: Return of the Jedi","tier":"S","date":"2025-12-27","comments":""},{"title":"Idiocracy","tier":"S","date":"2026-01-03","comments":""},{"title":"Inception","tier":"S","date":"2026-01-07","comments":""},{"title":"Zoolander","tier":"S+","date":"2026-01-10","comments":""}];
+
+// Tier ranking order (highest to lowest)
+const TIER_ORDER = ['S4+','S+++','S++','S+','S','S-','A+','A','A-','B+','B','B-','C+','C','D','E','F'];
+function tierRank(t) {
+  const i = TIER_ORDER.indexOf(t);
+  return i === -1 ? 99 : i;
+}
+
+// Tier colors
+function tierColor(t) {
+  if (t === 'S4+') return 'var(--s4)';
+  if (t === 'S+++') return 'var(--s3)';
+  if (t === 'S++') return 'var(--s2)';
+  if (t === 'S+') return 'var(--s1)';
+  if (t === 'S') return 'var(--s0)';
+  if (t === 'S-') return 'var(--sminus)';
+  if (t.startsWith('A')) return 'var(--a)';
+  if (t.startsWith('B')) return 'var(--b)';
+  if (t.startsWith('C')) return 'var(--c)';
+  if (t === 'D') return 'var(--d)';
+  if (t === 'E') return 'var(--e)';
+  if (t === 'F') return 'var(--f)';
+  return 'var(--text-dim)';
+}
+
+function tierBg(t) {
+  const c = tierColor(t);
+  return c.replace(')', ',0.12)').replace('var(', '').replace('--', '');
+}
+
+// State
+let currentTab = 'books';
+let activeTiers = new Set();
+let searchQuery = '';
+let sortMode = 'date-desc';
+
+// DOM
+const grid = document.getElementById('grid');
+const searchInput = document.getElementById('search');
+const sortSelect = document.getElementById('sort');
+const tierFiltersEl = document.getElementById('tier-filters');
+const resultCountEl = document.getElementById('result-count');
+
+// Stats
+document.getElementById('book-count').textContent = BOOKS.length;
+document.getElementById('movie-count').textContent = MOVIES.length;
+const sCount = [...BOOKS, ...MOVIES].filter(i => i.tier.startsWith('S')).length;
+document.getElementById('top-count').textContent = sCount;
+
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentTab = tab.dataset.tab;
+    activeTiers.clear();
+    buildTierFilters();
+    render();
+  });
+});
+
+// Search
+searchInput.addEventListener('input', e => {
+  searchQuery = e.target.value.toLowerCase();
+  render();
+});
+
+// Sort
+sortSelect.addEventListener('change', e => {
+  sortMode = e.target.value;
+  render();
+});
+
+function buildTierFilters() {
+  const data = currentTab === 'books' ? BOOKS : MOVIES;
+  const tiers = [...new Set(data.map(i => i.tier).filter(Boolean))];
+  tiers.sort((a, b) => tierRank(a) - tierRank(b));
+
+  tierFiltersEl.innerHTML = '';
+  tiers.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'tier-btn';
+    btn.textContent = t;
+    btn.style.setProperty('--tc', tierColor(t));
+    if (activeTiers.has(t)) {
+      btn.classList.add('active');
+      btn.style.background = tierColor(t);
+    }
+    btn.addEventListener('click', () => {
+      if (activeTiers.has(t)) activeTiers.delete(t);
+      else activeTiers.add(t);
+      buildTierFilters();
+      render();
+    });
+    tierFiltersEl.appendChild(btn);
+  });
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  const date = new Date(d + 'T00:00:00');
+  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function render() {
+  const data = currentTab === 'books' ? BOOKS : MOVIES;
+
+  // Filter
+  let items = data.filter(item => {
+    if (activeTiers.size > 0 && !activeTiers.has(item.tier)) return false;
+    if (searchQuery) {
+      const hay = (item.title + ' ' + (item.author || '') + ' ' + item.comments + ' ' + item.tier).toLowerCase();
+      return hay.includes(searchQuery);
+    }
+    return true;
+  });
+
+  // Sort
+  items = [...items];
+  switch (sortMode) {
+    case 'date-desc': items.sort((a, b) => (b.date || '').localeCompare(a.date || '')); break;
+    case 'date-asc': items.sort((a, b) => (a.date || '').localeCompare(b.date || '')); break;
+    case 'tier-desc': items.sort((a, b) => tierRank(a.tier) - tierRank(b.tier)); break;
+    case 'title-asc': items.sort((a, b) => a.title.localeCompare(b.title)); break;
+  }
+
+  resultCountEl.textContent = `${items.length} ${currentTab === 'books' ? 'books' : 'movies'}`;
+
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="empty"><div class="empty-icon">' + (currentTab === 'books' ? '\u{1F4DA}' : '\u{1F3AC}') + '</div><p>No results found.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = items.map(item => {
+    const color = tierColor(item.tier);
+    const authorHtml = item.author ? `<div class="card-author">${esc(item.author)}</div>` : '';
+    const commentHtml = item.comments ? `<div class="card-comment">${esc(item.comments)}</div>` : '';
+    return `<div class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-title">${esc(item.title)}</div>
+          ${authorHtml}
+          <div class="card-date">${formatDate(item.date)}</div>
+        </div>
+        <span class="tier-badge" style="background:${color}22;color:${color};border:1px solid ${color}44">${esc(item.tier)}</span>
+      </div>
+      ${commentHtml}
+    </div>`;
+  }).join('');
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// Init
+buildTierFilters();
+render();
+</script>
+</body>
+</html>
